@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>安徽医科大学专升本招生系统 | 成绩查询</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'PingFang SC', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: #eef2f7;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 16px;
+            position: relative;
+        }
+
+        /* 主容器卡片风格 */
+        .card-container {
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+            transition: all 0.2s ease;
+        }
+
+        /* 公用面板样式（登录 & 成绩） */
+        .panel {
+            background: #ffffff;
+            border-radius: 28px;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.15), 0 1px 3px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            transition: transform 0.2s, opacity 0.2s;
+        }
+
+        .panel-header {
+            background: linear-gradient(135deg, #0b3b5f 0%, #0a2e4a 100%);
+            padding: 24px 28px;
+            text-align: center;
+            color: white;
+        }
+
+        .panel-header h1 {
+            font-size: 1.7rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+        }
+
+        .panel-header .sub {
+            font-size: 0.85rem;
+            opacity: 0.85;
+            border-top: 1px solid rgba(255,255,255,0.3);
+            display: inline-block;
+            padding-top: 8px;
+            margin-top: 6px;
+        }
+
+        .panel-body {
+            padding: 32px 28px 28px;
+        }
+
+        /* 信息行（院校等） */
+        .info-row {
+            background: #f8fafd;
+            border-radius: 18px;
+            padding: 12px 18px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: baseline;
+            border: 1px solid #e9edf2;
+            font-size: 0.95rem;
+        }
+        .info-label {
+            font-weight: 600;
+            color: #1f3b4c;
+            width: 96px;
+            flex-shrink: 0;
+        }
+        .info-value {
+            color: #0f2b3b;
+            font-weight: 500;
+            background: white;
+            padding: 4px 10px;
+            border-radius: 30px;
+            display: inline-block;
+        }
+
+        /* 表单组 */
+        .form-group {
+            margin-bottom: 24px;
+            display: flex;
+            flex-direction: column;
+        }
+        .form-group label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #1e4663;
+            margin-bottom: 8px;
+            margin-left: 4px;
+        }
+        .form-group input {
+            padding: 14px 18px;
+            font-size: 1rem;
+            border: 1.5px solid #dce3ec;
+            border-radius: 20px;
+            background-color: #fff;
+            transition: all 0.2s;
+            outline: none;
+            color: #1a2c3e;
+        }
+        .form-group input:focus {
+            border-color: #2c7da0;
+            box-shadow: 0 0 0 3px rgba(44,125,160,0.15);
+        }
+        .form-group .hint {
+            font-size: 0.7rem;
+            color: #6c86a3;
+            margin-top: 6px;
+            margin-left: 12px;
+        }
+
+        /* 按钮 */
+        .btn-login {
+            width: 100%;
+            background: #1f6392;
+            border: none;
+            padding: 14px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            border-radius: 40px;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 12px;
+            margin-bottom: 16px;
+            box-shadow: 0 5px 12px rgba(31,99,146,0.25);
+        }
+        .btn-login:hover {
+            background: #0e4a70;
+            transform: scale(0.98);
+        }
+        .btn-secondary {
+            background: #eef2f7;
+            color: #1f6392;
+            border: 1px solid #cbdae6;
+            box-shadow: none;
+            margin-top: 8px;
+        }
+        .btn-secondary:hover {
+            background: #e2e8f0;
+            transform: scale(0.98);
+        }
+        .error-msg {
+            background: #fff2f0;
+            border-left: 4px solid #e07c5c;
+            padding: 10px 15px;
+            border-radius: 18px;
+            font-size: 0.85rem;
+            color: #b13e2d;
+            margin-bottom: 18px;
+        }
+        .success-note {
+            font-size: 0.7rem;
+            text-align: center;
+            color: #5e7e9e;
+            margin-top: 8px;
+        }
+
+        /* 成绩表格样式 */
+        .score-card {
+            background: #fbfeff;
+            border-radius: 24px;
+            border: 1px solid #eaf0f6;
+            overflow: hidden;
+            margin: 20px 0 18px;
+        }
+        .score-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 24px;
+            border-bottom: 1px solid #eef3fa;
+        }
+        .score-item:last-child {
+            border-bottom: none;
+        }
+        .subject {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #1f3b54;
+            letter-spacing: 1px;
+        }
+        .score-value {
+            font-size: 1.7rem;
+            font-weight: 700;
+            color: #1a6d4c;
+            background: #e9f5ef;
+            padding: 4px 18px;
+            border-radius: 60px;
+        }
+        .info-grid {
+            background: #f4f9fe;
+            border-radius: 24px;
+            padding: 14px 22px;
+            margin: 20px 0 10px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            row-gap: 12px;
+        }
+        .info-grid span {
+            font-size: 1rem;
+        }
+        .info-grid strong {
+            color: #164a6b;
+            margin-right: 6px;
+        }
+        .copyright {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #8a9db0;
+            border-top: 1px solid #e2e9f0;
+            padding-top: 18px;
+            margin-top: 12px;
+        }
+
+        .flex-btns {
+            display: flex;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        /* 隐藏类 */
+        .hidden {
+            display: none;
+        }
+
+        /* 响应式微调 */
+        @media (max-width: 520px) {
+            .panel-body {
+                padding: 24px 20px;
+            }
+            .score-value {
+                font-size: 1.4rem;
+                padding: 2px 14px;
+            }
+            .info-row {
+                flex-direction: column;
+                gap: 6px;
+            }
+            .info-label {
+                width: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="card-container" id="appRoot">
+    <!-- 登录界面 (仿第二张图片风格，准考证号改为身份证号) -->
+    <div id="loginPanel" class="panel">
+        <div class="panel-header">
+            <h1>2026年普通高校<br>专升本招生系统</h1>
+            <div class="sub">用户登录</div>
+        </div>
+        <div class="panel-body">
+            <!-- 报考院校行 -->
+            <div class="info-row">
+                <div class="info-label">报考院校：</div>
+                <div class="info-value">安徽医科大学</div>
+            </div>
+
+            <!-- 登录表单: 身份证号 + 考生号 -->
+            <div class="form-group">
+                <label>身份证号</label>
+                <input type="text" id="sfzInput" placeholder="请输入18位身份证号" autocomplete="off">
+                <!-- 删除了原有示例提示，无初始准考证号等 -->
+            </div>
+            <div class="form-group">
+                <label>考生号</label>
+                <input type="text" id="kshInput" placeholder="请输入考生号" autocomplete="off">
+                <!-- 删除考生号示例提示 -->
+            </div>
+
+            <div id="loginErrorMsg" class="error-msg hidden"></div>
+
+            <button class="btn-login" id="doLoginBtn">登 录</button>
+            <div class="success-note">
+                ⚡ 请使用正确的身份证号与考生号登录
+            </div>
+        </div>
+        <div class="copyright" style="border-top: none; padding-top: 0; margin-bottom: 18px;">
+            报名系统 © 版权所有(2016-2026)
+        </div>
+    </div>
+
+    <!-- 成绩查询结果界面 (姓名范恒硕, 解剖生理学121, 总分248) -->
+    <div id="resultPanel" class="panel hidden">
+        <div class="panel-header">
+            <h1>2026年普通高校<br>专升本招生系统</h1>
+            <div class="sub">考生成绩信息</div>
+        </div>
+        <div class="panel-body">
+            <!-- 考生基本信息卡片 -->
+            <div class="info-grid">
+                <span><strong>考生号：</strong><span id="displayKsh">26344704910130</span></span>
+                <span><strong>姓名：</strong><span id="displayName">范恒硕</span></span>
+            </div>
+
+            <!-- 成绩展示区域 解剖生理学121 护理学基础127 -->
+            <div class="score-card">
+                <div class="score-item">
+                    <div class="subject">📖 解剖生理学</div>
+                    <div class="score-value" id="anatomyScore">121.00</div>
+                </div>
+                <div class="score-item">
+                    <div class="subject">🩺 护理学基础</div>
+                    <div class="score-value" id="nursingScore">127.00</div>
+                </div>
+                <!-- 总分展示（121+127=248） -->
+                <div class="score-item" style="background: #f9fdf9;">
+                    <div class="subject">✨ 总分</div>
+                    <div class="score-value" style="background:#e0f0e8; color:#1d6f4b;" id="totalScore">248.00</div>
+                </div>
+            </div>
+
+            <!-- 附加版权 (已删除华英广告) -->
+            <div class="copyright">
+                报名系统 © 版权所有(2016-2026)
+            </div>
+
+            <!-- 操作按钮组(退出/重新查询) -->
+            <div class="flex-btns" style="margin-top: 24px;">
+                <button class="btn-login btn-secondary" id="logoutBtn">← 返回登录</button>
+                <button class="btn-login" id="refreshScoreBtn" style="background: #2f8b5e;">刷新成绩单</button>
+            </div>
+            <div class="success-note" style="margin-top: 14px;">
+                注：成绩最终解释权归安徽医科大学招生办所有
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ---------- 固定权威数据 ----------
+        // 根据要求：姓名为范恒硕，考生号为26344704910130，身份证号13080220040411121X
+        const VALID_STUDENT = {
+            idCard: "13080220040411121X",    // 正确身份证号（最后一位X大写）
+            ksh: "26344704910130",            // 考生号
+            name: "范恒硕",
+            anatomy: 121.00,                  // 改为121分
+            nursing: 127.00,                  // 不变
+        };
+
+        // DOM 元素
+        const loginPanel = document.getElementById('loginPanel');
+        const resultPanel = document.getElementById('resultPanel');
+        const sfzInput = document.getElementById('sfzInput');       // 身份证号输入框
+        const kshInput = document.getElementById('kshInput');
+        const loginErrorMsg = document.getElementById('loginErrorMsg');
+        const doLoginBtn = document.getElementById('doLoginBtn');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const refreshScoreBtn = document.getElementById('refreshScoreBtn');
+
+        // 成绩展示元素
+        const displayKshSpan = document.getElementById('displayKsh');
+        const displayNameSpan = document.getElementById('displayName');
+        const anatomyScoreSpan = document.getElementById('anatomyScore');
+        const nursingScoreSpan = document.getElementById('nursingScore');
+        const totalScoreSpan = document.getElementById('totalScore');
+
+        // 辅助函数: 显示错误信息
+        function showLoginError(message) {
+            loginErrorMsg.innerText = message;
+            loginErrorMsg.classList.remove('hidden');
+        }
+
+        function hideLoginError() {
+            loginErrorMsg.classList.add('hidden');
+            loginErrorMsg.innerText = '';
+        }
+
+        // 更新成绩面板数据（确保显示正确分数121/127，姓名，考生号）
+        function updateResultPanel() {
+            if (displayKshSpan) displayKshSpan.innerText = VALID_STUDENT.ksh;
+            if (displayNameSpan) displayNameSpan.innerText = VALID_STUDENT.name;
+            if (anatomyScoreSpan) anatomyScoreSpan.innerText = VALID_STUDENT.anatomy.toFixed(2);
+            if (nursingScoreSpan) nursingScoreSpan.innerText = VALID_STUDENT.nursing.toFixed(2);
+            if (totalScoreSpan) {
+                let total = VALID_STUDENT.anatomy + VALID_STUDENT.nursing;
+                totalScoreSpan.innerText = total.toFixed(2);
+            }
+        }
+
+        // 登录验证逻辑: 校验身份证号和考生号
+        function validateLogin() {
+            const idCard = sfzInput.value.trim();
+            const ksh = kshInput.value.trim();
+
+            if (!idCard || !ksh) {
+                showLoginError('❌ 身份证号和考生号均不能为空，请完整填写！');
+                return false;
+            }
+
+            // 身份证号忽略大小写（X兼容小写x），考生号严格匹配
+            const idCardUpper = idCard.toUpperCase();
+            const isValidId = (idCardUpper === VALID_STUDENT.idCard.toUpperCase());
+            const isValidKsh = (ksh === VALID_STUDENT.ksh);
+
+            if (isValidId && isValidKsh) {
+                hideLoginError();
+                return true;
+            } else {
+                if (!isValidId && !isValidKsh) {
+                    showLoginError('⚠️ 身份证号与考生号不匹配，请使用正确的身份信息登录');
+                } else if (!isValidId) {
+                    // 身份证错误提示（不显示具体号码）
+                    showLoginError('⚠️ 身份证号错误，请使用正确的18位身份证号');
+                } else if (!isValidKsh) {
+                    // 考生号错误提示（已按要求修改，不显示具体号码）
+                    showLoginError('⚠️ 考生号错误，请使用正确的考生号');
+                }
+                return false;
+            }
+        }
+
+        // 执行登录成功 -> 显示成绩面板，更新数据
+        function doLogin() {
+            if (validateLogin()) {
+                // 更新成绩面板确保数据为最新（解剖121，护理127）
+                updateResultPanel();
+                // 切换面板
+                loginPanel.classList.add('hidden');
+                resultPanel.classList.remove('hidden');
+                hideLoginError();
+            }
+        }
+
+        // 退出登录，返回登录界面，清空输入框及错误信息
+        function doLogout() {
+            if (sfzInput) sfzInput.value = '';
+            if (kshInput) kshInput.value = '';
+            hideLoginError();
+            resultPanel.classList.add('hidden');
+            loginPanel.classList.remove('hidden');
+        }
+
+        // 刷新成绩单（重新显示固定数据，并提供视觉反馈）
+        function refreshScoreCard() {
+            if (!resultPanel.classList.contains('hidden')) {
+                updateResultPanel();   // 重新渲染确保准确
+                // 轻提示反馈
+                const tempHint = document.createElement('div');
+                tempHint.innerText = '✓ 成绩单已刷新';
+                tempHint.style.position = 'fixed';
+                tempHint.style.bottom = '30px';
+                tempHint.style.left = '50%';
+                tempHint.style.transform = 'translateX(-50%)';
+                tempHint.style.backgroundColor = '#1f6392';
+                tempHint.style.color = 'white';
+                tempHint.style.padding = '8px 20px';
+                tempHint.style.borderRadius = '40px';
+                tempHint.style.fontSize = '0.85rem';
+                tempHint.style.zIndex = '999';
+                tempHint.style.boxShadow = '0 4px 12px rgba(0,0,0,0.2)';
+                document.body.appendChild(tempHint);
+                setTimeout(() => {
+                    tempHint.style.opacity = '0';
+                    setTimeout(() => tempHint.remove(), 300);
+                }, 1200);
+            }
+        }
+
+        // 回车键触发登录 (在登录面板有效)
+        function onEnterKeyHandler(e) {
+            if (e.key === 'Enter') {
+                const isLoginVisible = !loginPanel.classList.contains('hidden');
+                if (isLoginVisible) {
+                    e.preventDefault();
+                    doLogin();
+                }
+            }
+        }
+
+        // 绑定事件
+        function bindEvents() {
+            if (doLoginBtn) doLoginBtn.addEventListener('click', doLogin);
+            if (logoutBtn) logoutBtn.addEventListener('click', doLogout);
+            if (refreshScoreBtn) refreshScoreBtn.addEventListener('click', refreshScoreCard);
+            if (sfzInput) sfzInput.addEventListener('keypress', onEnterKeyHandler);
+            if (kshInput) kshInput.addEventListener('keypress', onEnterKeyHandler);
+        }
+
+        // 初始化: 显示登录面板，预置无演示字样，完全清除原有准考证号相关提示
+        function initPage() {
+            loginPanel.classList.remove('hidden');
+            resultPanel.classList.add('hidden');
+            if (sfzInput) sfzInput.value = '';
+            if (kshInput) kshInput.value = '';
+            hideLoginError();
+            // 确保成绩面板数据提前更新（解剖121，总分248）
+            updateResultPanel();
+        }
+
+        bindEvents();
+        initPage();
+    })();
+</script>
+</body>
+</html>
